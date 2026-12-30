@@ -24,6 +24,7 @@ public class Main extends Application{
     private int wordCount = 0;
     private TextField fileNameField = new TextField();
     private String fileName = "";
+    private Label outputLabel = new Label("");
 
     @Override
     public void start(Stage primaryStage) throws Exception {
@@ -44,7 +45,6 @@ public class Main extends Application{
         inputRow.setSpacing(6); // Space between nodes inside HBox
         inputRow.setPadding(new Insets(0, 0, 0, 50)); // Space around the edges of  HBox and its contents. Insets are used to define space inside or around the Node
         inputRow.setAlignment(Pos.CENTER_LEFT); // Defines how the Nodes contsained in the HBox will be oriented in relation to the HBox. In this case, the Nodes will be aligned left and centered vertically.
-        Label outputLabel = new Label("");
         Button actionButton = new Button("Save");
         actionButton.setOnAction(e -> {
             fileName = fileNameField.getText().trim();
@@ -53,6 +53,7 @@ public class Main extends Application{
                 try {
                     Path filePath = Path.of(fileName);
                     Files.writeString(filePath, textArea.getText());
+                    outputLabel.setText("File saved successfully as " + fileName);
                 } catch (IOException ex) {
                     outputLabel.setText("There was an error saving the file: " + ex.getMessage());
                 }
@@ -76,6 +77,7 @@ public class Main extends Application{
     }
 
     private void updateWordCount() {
+        outputLabel.setText("");
         wordCount = textArea.getText().trim().split("\\s+").length;
         if (wordCount == 1 && textArea.getText().trim().isEmpty()) {
             wordCount = 0; // Handle the case where the text area is empty
