@@ -13,12 +13,17 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.geometry.*;
+import java.nio.file.Path;
+import java.io.IOException;
+import java.nio.file.Files;
 
 public class Main extends Application{
 
     private TextArea textArea = new TextArea();
     private Label wordCountLabel = new Label("0 words");
     private int wordCount = 0;
+    private TextField fileNameField = new TextField();
+    private String fileName = "";
 
     @Override
     public void start(Stage primaryStage) throws Exception {
@@ -41,7 +46,18 @@ public class Main extends Application{
         inputRow.setAlignment(Pos.CENTER_LEFT); // Defines how the Nodes contsained in the HBox will be oriented in relation to the HBox. In this case, the Nodes will be aligned left and centered vertically.
         Label outputLabel = new Label("");
         Button actionButton = new Button("Save");
-        actionButton.setOnAction(evt -> outputLabel.setText("Saved " + inputTextField.getText()));
+        actionButton.setOnAction(e -> {
+            fileName = fileNameField.getText().trim();
+            if (!fileName.isEmpty()) {
+                // Save the text to a file with specified name
+                try {
+                    Path filePath = Path.of(fileName);
+                    Files.writeString(filePath, textArea.getText());
+                } catch (IOException ex) {
+                    outputLabel.setText("There was an error saving the file: " + ex.getMessage());
+                }
+            }
+        });
         VBox results = new VBox(20, inputRow, outputLabel, actionButton);
         results.setAlignment(Pos.CENTER); // Defines how the Nodes contained in the VBox will be oriented in relation to the VBox. In this case, the Nodes will be centered horizontally and vertically.
 
@@ -50,8 +66,11 @@ public class Main extends Application{
         textArea.setWrapText(true);
         textArea.textProperty().addListener((observable, oldValue, newValue) -> updateWordCount());
 
+        fileNameField.setPromptText("Enter file name (e.g., notes, demo, etc.)");
+
         results.getChildren().add(textArea);
         results.getChildren().add(wordCountLabel);
+        results.getChildren().add(fileNameField);
 
         return results;
     }
