@@ -4,8 +4,12 @@ import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Group;
 import javafx.scene.Scene;
+import javafx.stage.FileChooser;
+import javafx.stage.FileChooser.ExtensionFilter;
 import javafx.stage.Stage;
-import javafx.collections.ObservableList; 
+import javafx.collections.ObservableList;
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.scene.text.Font; 
 import javafx.scene.text.Text; 
 import javafx.scene.control.*;
@@ -15,7 +19,9 @@ import javafx.scene.layout.VBox;
 import javafx.geometry.*;
 import java.nio.file.Path;
 import java.io.IOException;
+import java.io.File;
 import java.nio.file.Files;
+import java.util.Scanner;
 
 public class Main extends Application{
 
@@ -25,10 +31,26 @@ public class Main extends Application{
     private TextField fileNameField = new TextField();
     private String fileName = "";
     private Label outputLabel = new Label("");
+    private Menu fileMenu = new Menu("File");
+    private MenuItem item = new MenuItem("Open Image");
+    private MenuBar menuBar = new MenuBar(fileMenu);
+    private String filePath = "";
+    private File openFile = new File("");
 
     @Override
     public void start(Stage primaryStage) throws Exception {
-        Scene scene = new Scene(createContents(), 400, 300);
+        Scene scene = new Scene(createContents(primaryStage), 400, 300);
+        primaryStage.setOnCloseRequest(event -> {
+            event.consume();
+            
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+            alert.setTitle("Exit");
+            alert.setHeaderText("Are you sure you want to close?");
+            
+            if (alert.showAndWait().orElse(ButtonType.CANCEL) == ButtonType.OK) {
+                primaryStage.close();
+            }
+        });
         primaryStage.setScene(scene);
         primaryStage.show();
     }
@@ -37,7 +59,7 @@ public class Main extends Application{
         launch(args);
     }
 
-    private Region createContents() {
+    private Region createContents(Stage stage) {
 
         TextField inputTextField = new TextField("");
         inputTextField.setPromptText("Chapter title");
@@ -69,6 +91,29 @@ public class Main extends Application{
 
         fileNameField.setPromptText("Enter file name (e.g., notes, demo, etc.)");
 
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Open Image");
+        fileChooser.getExtensionFilters().addAll(new ExtensionFilter("All Files", "*.txt"));
+        item.setOnAction(new EventHandler<ActionEvent>() {
+        public void handle(ActionEvent event) {
+            //Opening a dialog box
+            openFile = fileChooser.showOpenDialog(stage);
+            filePath = openFile.getAbsolutePath();
+            System.out.println(filePath);
+            String output = "";
+            try {
+                Scanner scnr = new Scanner(openFile);
+                while (scnr.hasNextLine()) output += scnr.nextLine() + "\n";
+                scnr.close();
+            } catch (IOException | NullPointerException e) { System.err.print(e); }
+            textArea.setText(output);
+        }});
+        menuBar.setTranslateX(3);
+        menuBar.setTranslateY(3);
+        fileMenu.getItems().add(item);
+        Group menu = new Group(menuBar);
+
+        results.getChildren().add(menu);
         results.getChildren().add(textArea);
         results.getChildren().add(wordCountLabel);
         results.getChildren().add(fileNameField);
