@@ -11,6 +11,7 @@ import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.geometry.*;
@@ -47,9 +48,12 @@ public class Main extends Application{
 
         MenuBar menuBar = createMenu(stage);
         Group menu = new Group(menuBar);
+        HBox dataRow = createDataRow();
         HBox openFileRow = createOpenFileRow(menu);
+        VBox.setVgrow(textArea, Priority.ALWAYS);
 
         results.getChildren().add(outputLabel);
+        results.getChildren().add(dataRow);
         results.getChildren().add(openFileRow);
         results.getChildren().add(textArea);
         results.getChildren().add(wordCountLabel);
@@ -72,13 +76,12 @@ public class Main extends Application{
     }
 
     private HBox createSaveRow() {
-        fileNameField.setPromptText("Enter file name (e.g., notes, demo, etc.)");
-        TextField inputTextField = new TextField("");
-        inputTextField.setPromptText("Chapter title");
+        fileNameField.setPromptText("Enter file name (e.g., notes, demo, etc.)");   
         Button saveButton = new Button("Save");
-        HBox saveRow = new HBox(inputTextField, saveButton);
+        HBox saveRow = new HBox(fileNameField, saveButton);
+        HBox.setHgrow(fileNameField, Priority.ALWAYS);
         saveRow.setSpacing(6); 
-        saveRow.setPadding(new Insets(25, 0, 0, 50));
+        saveRow.setPadding(new Insets(25, 50, 0, 50));
         saveRow.setAlignment(Pos.CENTER_LEFT);
         saveButton.setOnAction(e -> saveFile());
         return saveRow;
@@ -93,12 +96,12 @@ public class Main extends Application{
             try {
                 System.out.println(filePath);
                 Scanner scnr = new Scanner(openFile);
-                if (filePath != null) {
+                if (openFile != null) {
                     while (scnr.hasNextLine()) output += scnr.nextLine() + "\n";
                 }
                 scnr.close();
             } catch (IOException | NullPointerException e) { System.err.print(e); }
-            if (filePath != null) {
+            if (openFile != null) {
                 textArea.setText(output);
             }
         }});
@@ -125,11 +128,22 @@ public class Main extends Application{
         textArea.textProperty().addListener((observable, oldValue, newValue) -> updateWordCount());
     }
 
-    private HBox createOpenFileRow(Group menu) {
-        HBox openFileRow = new HBox(fileNameField, menu);
+    private HBox createDataRow() {
+        TextField inputTextField = new TextField("");
+        inputTextField.setPromptText("Chapter title");
+        HBox dataRow = new HBox(inputTextField);
+        HBox.setHgrow(inputTextField, Priority.ALWAYS);
+        dataRow.setSpacing(6); 
+        dataRow.setPadding(new Insets(0, 50, 0, 50));
+        dataRow.setAlignment(Pos.CENTER_LEFT);
+        return dataRow;
+    }
+
+    private HBox createOpenFileRow(Group menu) {         
+        HBox openFileRow = new HBox(menu);
         openFileRow.setSpacing(6);
-        openFileRow.setPadding(new Insets(0, 0, 0, 50));
-        openFileRow.setAlignment(Pos.CENTER_LEFT);
+        openFileRow.setPadding(new Insets(0, 50, 0, 50));
+        openFileRow.setAlignment(Pos.CENTER);
         return openFileRow;
     }
 
