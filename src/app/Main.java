@@ -23,6 +23,8 @@ public class Main extends Application{
     private final Label wordCountLabel = new Label("0 words");
     private final TextField fileNameField = new TextField();
     private final Label outputLabel = new Label("");
+    private final TextField chapterTextField = new TextField("");
+    private final FlowPane tagsContainer = new FlowPane();
     private Document doc = new Document();
 
     public static void main(String[] args) {
@@ -33,6 +35,7 @@ public class Main extends Application{
     public void start(Stage primaryStage) throws Exception {
         Scene scene = new Scene(createContents(primaryStage), 800, 400);
         primaryStage.setOnCloseRequest(event -> confirmExit(event, primaryStage));
+        scene.getStylesheets().add(getClass().getResource("style.css").toExternalForm());
         primaryStage.setScene(scene);
         primaryStage.show();
     }
@@ -90,6 +93,19 @@ public class Main extends Application{
         }
         doc = loadedDoc;
         textArea.setText(doc.getContent());
+        chapterTextField.setText(doc.getChapterTitle());
+        tagsContainer.getChildren().clear();
+        for (String tag : doc.getTags()) {
+            createTagButton(tag);
+        }
+        String fileName = file.getName();
+        while (fileName.endsWith(".json")) {
+            fileName = fileName.substring(0, fileName.length() - 5);
+        }
+        while (fileName.endsWith(".txt")) {
+            fileName = fileName.substring(0, fileName.length() - 4);
+        }
+        fileNameField.setText(fileName);
     }
 
     private VBox createSaveRow() {
@@ -127,18 +143,16 @@ public class Main extends Application{
     }
 
     private VBox createDataRow() {
-        TextField inputTextField = new TextField("");
-        inputTextField.setPromptText("Chapter title");
-        inputTextField.textProperty().addListener((observable, oldValue, newValue) -> updateChapter(inputTextField));
+        chapterTextField.setPromptText("Chapter title");
+        chapterTextField.textProperty().addListener((observable, oldValue, newValue) -> updateChapter());
         textArea.textProperty().addListener((observable, oldValue, newValue) -> updateContent());
-        HBox dataRow = new HBox(inputTextField);
+        HBox dataRow = new HBox(chapterTextField);
 
         HBox tagsRow = new HBox();
-        FlowPane tagsContainer = new FlowPane();
         TextField tagsTextField = new TextField("");
         tagsTextField.setPromptText("Tag");
         Button saveButton = new Button("Add tag");
-        saveButton.setOnAction(evt -> saveTag(tagsTextField.getText(), tagsContainer));
+        saveButton.setOnAction(evt -> saveTag(tagsTextField.getText()));
         tagsRow.getChildren().add(tagsTextField);
         tagsRow.getChildren().add(saveButton);
         tagsRow.setSpacing(6); 
@@ -148,32 +162,36 @@ public class Main extends Application{
 
         VBox data = new VBox(dataRow);
         data.getChildren().add(tagsRow);
-        HBox.setHgrow(inputTextField, Priority.ALWAYS);
+        HBox.setHgrow(chapterTextField, Priority.ALWAYS);
         dataRow.setSpacing(6); 
         dataRow.setPadding(new Insets(0, 50, 0, 50));
         dataRow.setAlignment(Pos.CENTER_LEFT);
         return data;
     }
 
-    private void updateChapter(TextField chapterTitle) {
-        doc.setChapterTitle(chapterTitle.getText());
+    private void updateChapter() {
+        doc.setChapterTitle(chapterTextField.getText());
     }
 
     private void updateContent() {
         doc.setContent(textArea.getText());
     }
 
-    private void saveTag(String tag, FlowPane tagsContainer) {
+    private void saveTag(String tag) {
         String t = tag.trim();
         if (!doc.getTags().contains(t) && !t.isBlank()) {
             doc.addTag(t);
-            Button tagButton = new Button(t);
-            tagsContainer.getChildren().add(tagButton);
-            tagButton.setOnAction(evt -> {
-                tagsContainer.getChildren().remove(tagButton);
-                doc.removeTag(t);
-            });
+            createTagButton(t);
         }
+    }
+
+    private void createTagButton(String tag) {
+        Button tagButton = new Button(tag);
+        tagsContainer.getChildren().add(tagButton);
+        tagButton.setOnAction(evt -> {
+            tagsContainer.getChildren().remove(tagButton);
+            doc.removeTag(tag);
+        });
     }
 
     private HBox createOpenFileRow(Group menu) {         
@@ -186,8 +204,10 @@ public class Main extends Application{
 
     private void confirmExit(WindowEvent event, Stage stage) {
         event.consume();
-        
         Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.getDialogPane().getStylesheets().add(
+            getClass().getResource("style.css").toExternalForm()
+        );
         alert.setTitle("Exit");
         alert.setHeaderText("Only close if you've saved your work!");
         

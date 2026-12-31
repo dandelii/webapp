@@ -13,7 +13,7 @@ class Document {
     public Document(String title, ArrayList<String> tgs) { chapterTitle = title; tags = tgs; }
     public Document(String title, ArrayList<String> tgs, String c) { chapterTitle = title; tags = tgs; content = c; }
 
-    public String getTitle() { return chapterTitle; }
+    public String getChapterTitle() { return chapterTitle; }
     public ArrayList<String> getTags() { return tags; }
     public String getContent() { return content; }
 
