@@ -19,24 +19,30 @@ class FileService {
 
     private static final ObjectMapper mapper = new ObjectMapper();
 
-    static void importFile(MenuItem item, FileChooser fileChooser, Stage stage, TextArea textArea) {
-        item.setOnAction(new EventHandler<ActionEvent>() {
-        public void handle(ActionEvent event) {
-            File openFile = fileChooser.showOpenDialog(stage);
-            String output = "";
-            String filePath = openFile.getAbsolutePath();
-            try {
-                System.out.println(filePath);
-                Scanner scnr = new Scanner(openFile);
-                if (openFile != null) {
-                    while (scnr.hasNextLine()) output += scnr.nextLine() + "\n";
+    static Document importFile(File file) {
+        if (file == null) {
+            return null;
+        }
+        String fileName = file.getName().toLowerCase();
+        try {
+            if (fileName.endsWith(".json")) {
+                return mapper.readValue(file, Document.class);
+
+            } else if (fileName.endsWith(".txt")) {
+                String output = "";
+                Scanner scnr = new Scanner(file);
+                while (scnr.hasNextLine()) {
+                    output += scnr.nextLine() + ((scnr.hasNextLine()) ? "\n" : "");
                 }
                 scnr.close();
-            } catch (IOException | NullPointerException e) { System.err.print(e); }
-            if (openFile != null) {
-                textArea.setText(output);
+                Document doc = new Document();
+                doc.setContent(output);
+                return doc;
             }
-        }});
+        } catch (IOException e) {
+            System.err.print(e);
+        }
+        return null;
     }
 
     static boolean saveFile(Document doc, String fileName) {

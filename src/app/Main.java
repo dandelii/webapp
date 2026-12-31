@@ -1,5 +1,7 @@
 package app;
 
+import java.io.File;
+
 import javafx.application.Application;
 import javafx.scene.Group;
 import javafx.scene.Scene;
@@ -21,7 +23,7 @@ public class Main extends Application{
     private final Label wordCountLabel = new Label("0 words");
     private final TextField fileNameField = new TextField();
     private final Label outputLabel = new Label("");
-    private final Document doc = new Document();
+    private Document doc = new Document();
 
     public static void main(String[] args) {
         launch(args);
@@ -29,7 +31,7 @@ public class Main extends Application{
 
     @Override
     public void start(Stage primaryStage) throws Exception {
-        Scene scene = new Scene(createContents(primaryStage), 800, 300);
+        Scene scene = new Scene(createContents(primaryStage), 800, 400);
         primaryStage.setOnCloseRequest(event -> confirmExit(event, primaryStage));
         primaryStage.setScene(scene);
         primaryStage.show();
@@ -57,17 +59,37 @@ public class Main extends Application{
     }
 
     private MenuBar createMenu(Stage stage) {
-        MenuItem item = new MenuItem("Open File");
+        MenuItem jsonItem = new MenuItem("Open json");
+        MenuItem txtItem = new MenuItem("Open txt");
         Menu fileMenu = new Menu("Open file");
-        FileChooser fileChooser = new FileChooser();
-        fileChooser.setTitle("Open File");
-        fileChooser.getExtensionFilters().addAll(new ExtensionFilter("All Files", "*.txt"));
-        fileMenu.getItems().add(item);
+        FileChooser fileChooserJson = new FileChooser();
+        FileChooser fileChooserTxt = new FileChooser();
+        fileChooserTxt.setTitle("Open File");
+        fileChooserTxt.getExtensionFilters().addAll(new ExtensionFilter("Text files", "*.txt"));
+        fileChooserJson.setTitle("Open File");
+        fileChooserJson.getExtensionFilters().addAll(new ExtensionFilter("JSON files", "*.json"));
+        fileMenu.getItems().add(jsonItem);
+        fileMenu.getItems().add(txtItem);
         MenuBar menuBar = new MenuBar(fileMenu);
         menuBar.setTranslateX(3);
         menuBar.setTranslateY(3);
-        FileService.importFile(item, fileChooser, stage, textArea);
+        txtItem.setOnAction(evt -> openDocument(fileChooserTxt, stage));
+        jsonItem.setOnAction(evt -> openDocument(fileChooserJson, stage));
         return menuBar;
+    }
+
+    private void openDocument(FileChooser fileChooser, Stage stage) {
+        File file = fileChooser.showOpenDialog(stage);
+        if (file == null) {
+            return;
+        }
+        Document loadedDoc = FileService.importFile(file);
+        if (loadedDoc == null) {
+            outputLabel.setText("File could not be opened.");
+            return;
+        }
+        doc = loadedDoc;
+        textArea.setText(doc.getContent());
     }
 
     private VBox createSaveRow() {
