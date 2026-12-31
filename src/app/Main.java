@@ -7,19 +7,13 @@ import javafx.stage.FileChooser;
 import javafx.stage.FileChooser.ExtensionFilter;
 import javafx.stage.Stage;
 import javafx.stage.WindowEvent;
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.FlowPane;
 import javafx.geometry.*;
-import java.nio.file.Path;
-import java.io.IOException;
-import java.io.File;
-import java.nio.file.Files;
-import java.util.Scanner;
 
 public class Main extends Application{
 
@@ -27,6 +21,7 @@ public class Main extends Application{
     private final Label wordCountLabel = new Label("0 words");
     private final TextField fileNameField = new TextField();
     private final Label outputLabel = new Label("");
+    private final Document doc = new Document();
 
     public static void main(String[] args) {
         launch(args);
@@ -34,7 +29,7 @@ public class Main extends Application{
 
     @Override
     public void start(Stage primaryStage) throws Exception {
-        Scene scene = new Scene(createContents(primaryStage), 600, 300);
+        Scene scene = new Scene(createContents(primaryStage), 800, 300);
         primaryStage.setOnCloseRequest(event -> confirmExit(event, primaryStage));
         primaryStage.setScene(scene);
         primaryStage.show();
@@ -48,12 +43,12 @@ public class Main extends Application{
 
         MenuBar menuBar = createMenu(stage);
         Group menu = new Group(menuBar);
-        HBox dataRow = createDataRow();
+        VBox data = createDataRow();
         HBox openFileRow = createOpenFileRow(menu);
         VBox.setVgrow(textArea, Priority.ALWAYS);
 
         results.getChildren().add(outputLabel);
-        results.getChildren().add(dataRow);
+        results.getChildren().add(data);
         results.getChildren().add(openFileRow);
         results.getChildren().add(textArea);
         results.getChildren().add(wordCountLabel);
@@ -71,7 +66,7 @@ public class Main extends Application{
         MenuBar menuBar = new MenuBar(fileMenu);
         menuBar.setTranslateX(3);
         menuBar.setTranslateY(3);
-        importFile(item, fileChooser, stage);
+        FileService.importFile(item, fileChooser, stage, textArea);
         return menuBar;
     }
 
@@ -83,42 +78,8 @@ public class Main extends Application{
         saveRow.setSpacing(6); 
         saveRow.setPadding(new Insets(25, 50, 0, 50));
         saveRow.setAlignment(Pos.CENTER_LEFT);
-        saveButton.setOnAction(e -> saveFile());
+        saveButton.setOnAction(e -> FileService.saveFile(fileNameField, textArea, outputLabel));
         return saveRow;
-    }
-
-    private void importFile(MenuItem item, FileChooser fileChooser, Stage stage) {
-        item.setOnAction(new EventHandler<ActionEvent>() {
-        public void handle(ActionEvent event) {
-            File openFile = fileChooser.showOpenDialog(stage);
-            String output = "";
-            String filePath = openFile.getAbsolutePath();
-            try {
-                System.out.println(filePath);
-                Scanner scnr = new Scanner(openFile);
-                if (openFile != null) {
-                    while (scnr.hasNextLine()) output += scnr.nextLine() + "\n";
-                }
-                scnr.close();
-            } catch (IOException | NullPointerException e) { System.err.print(e); }
-            if (openFile != null) {
-                textArea.setText(output);
-            }
-        }});
-    }
-
-    private void saveFile() {
-        final String fileName = fileNameField.getText().trim();
-        if (!fileName.isEmpty()) {
-            // Save the text to a file with specified name
-            try {
-                Path filePath = Path.of(fileName);
-                Files.writeString(filePath, textArea.getText());
-                outputLabel.setText("File saved successfully as " + fileName);
-            } catch (IOException ex) {
-                outputLabel.setText("There was an error saving the file: " + ex.getMessage());
-            }
-        }
     }
 
     private void configureTextArea() {
@@ -128,15 +89,49 @@ public class Main extends Application{
         textArea.textProperty().addListener((observable, oldValue, newValue) -> updateWordCount());
     }
 
-    private HBox createDataRow() {
+    private VBox createDataRow() {
         TextField inputTextField = new TextField("");
         inputTextField.setPromptText("Chapter title");
+        inputTextField.textProperty().addListener((observable, oldValue, newValue) -> updateData(inputTextField));
         HBox dataRow = new HBox(inputTextField);
+
+        HBox tagsRow = new HBox();
+        FlowPane tagsContainer = new FlowPane();
+        TextField tagsTextField = new TextField("");
+        tagsTextField.setPromptText("Tag");
+        Button saveButton = new Button("Add tag");
+        saveButton.setOnAction(evt -> saveTag(tagsTextField.getText(), tagsContainer));
+        tagsRow.getChildren().add(tagsTextField);
+        tagsRow.getChildren().add(saveButton);
+        tagsRow.setSpacing(6); 
+        tagsRow.setPadding(new Insets(0, 50, 0, 50));
+        tagsRow.setAlignment(Pos.CENTER_LEFT);
+        tagsRow.getChildren().add(tagsContainer);
+
+        VBox data = new VBox(dataRow);
+        data.getChildren().add(tagsRow);
         HBox.setHgrow(inputTextField, Priority.ALWAYS);
         dataRow.setSpacing(6); 
         dataRow.setPadding(new Insets(0, 50, 0, 50));
         dataRow.setAlignment(Pos.CENTER_LEFT);
-        return dataRow;
+        return data;
+    }
+
+    private void updateData(TextField chapterTitle) {
+        doc.setTitle(chapterTitle.getText());
+    }
+
+    private void saveTag(String tag, FlowPane tagsContainer) {
+        String t = tag.trim();
+        if (!doc.getTags().contains(t) && !t.isBlank()) {
+            doc.addTag(t);
+            Button tagButton = new Button(t);
+            tagsContainer.getChildren().add(tagButton);
+            tagButton.setOnAction(evt -> {
+                tagsContainer.getChildren().remove(tagButton);
+                doc.removeTag(t);
+            });
+        }
     }
 
     private HBox createOpenFileRow(Group menu) {         
