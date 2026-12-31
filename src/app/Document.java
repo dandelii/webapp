@@ -17,7 +17,7 @@ class Document {
     public ArrayList<String> getTags() { return tags; }
     public String getContent() { return content; }
 
-    public void setTitle(String t) { chapterTitle = t; }
+    public void setChapterTitle(String t) { chapterTitle = t; }
     public void setTags(ArrayList<String> t) { tags = t; }
     public void setContent(String c) { content = c; }
 

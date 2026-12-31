@@ -13,6 +13,9 @@
         "c:\\Users\\dande\\Downloads\\openjfx-27.0.1.1_windows-x64_bin-sdk\\javafx-sdk-27.0.1.1\\lib\\javafx-swt.jar",
         "c:\\Users\\dande\\Downloads\\openjfx-27.0.1.1_windows-x64_bin-sdk\\javafx-sdk-27.0.1.1\\lib\\jdk.jsobject.jar",
         "c:\\Users\\dande\\Downloads\\openjfx-27.0.1.1_windows-x64_bin-sdk\\javafx-sdk-27.0.1.1\\lib\\jfx.incubator.input.jar",
-        "c:\\Users\\dande\\Downloads\\openjfx-27.0.1.1_windows-x64_bin-sdk\\javafx-sdk-27.0.1.1\\lib\\jfx.incubator.richtext.jar"
+        "c:\\Users\\dande\\Downloads\\openjfx-27.0.1.1_windows-x64_bin-sdk\\javafx-sdk-27.0.1.1\\lib\\jfx.incubator.richtext.jar",
+        "c:\\Users\\dande\\Downloads\\jackson-annotations-2.18.3.jar",
+        "c:\\Users\\dande\\Downloads\\jackson-core-2.18.3.jar",
+        "c:\\Users\\dande\\Downloads\\jackson-databind-2.18.3.jar"
     ]
 }

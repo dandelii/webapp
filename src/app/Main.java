@@ -36,7 +36,7 @@ public class Main extends Application{
     }
 
     private Region createContents(Stage stage) {
-        HBox saveRow = createSaveRow();
+        VBox saveRow = createSaveRow();
         configureTextArea();
         VBox results = new VBox(20, saveRow);
         results.setAlignment(Pos.CENTER);
@@ -70,16 +70,31 @@ public class Main extends Application{
         return menuBar;
     }
 
-    private HBox createSaveRow() {
+    private VBox createSaveRow() {
         fileNameField.setPromptText("Enter file name (e.g., notes, demo, etc.)");   
         Button saveButton = new Button("Save");
         HBox saveRow = new HBox(fileNameField, saveButton);
-        HBox.setHgrow(fileNameField, Priority.ALWAYS);
-        saveRow.setSpacing(6); 
-        saveRow.setPadding(new Insets(25, 50, 0, 50));
-        saveRow.setAlignment(Pos.CENTER_LEFT);
-        saveButton.setOnAction(e -> FileService.saveFile(fileNameField, textArea, outputLabel));
-        return saveRow;
+        HBox.setHgrow(fileNameField, Priority.ALWAYS);  
+        Label status = new Label("");
+        VBox saveContent = new VBox();
+        saveContent.setSpacing(6); 
+        saveContent.setPadding(new Insets(25, 50, 0, 50));
+        saveContent.setAlignment(Pos.CENTER_LEFT);
+        saveButton.setOnAction(e -> { 
+            String fileName = fileNameField.getText().trim();
+            while (fileName.toLowerCase().endsWith(".json")) {
+                fileName = fileName.substring(0, fileName.length() - 5);
+            }
+            boolean success = FileService.saveFile(doc, fileName);
+            if (success) {
+                status.setText("File saved as " + fileName + ".json");
+            } else {
+                status.setText("File could not be saved.");
+            }
+        });
+        saveContent.getChildren().add(saveRow);
+        saveContent.getChildren().add(status);
+        return saveContent;
     }
 
     private void configureTextArea() {
@@ -92,7 +107,8 @@ public class Main extends Application{
     private VBox createDataRow() {
         TextField inputTextField = new TextField("");
         inputTextField.setPromptText("Chapter title");
-        inputTextField.textProperty().addListener((observable, oldValue, newValue) -> updateData(inputTextField));
+        inputTextField.textProperty().addListener((observable, oldValue, newValue) -> updateChapter(inputTextField));
+        textArea.textProperty().addListener((observable, oldValue, newValue) -> updateContent());
         HBox dataRow = new HBox(inputTextField);
 
         HBox tagsRow = new HBox();
@@ -117,8 +133,12 @@ public class Main extends Application{
         return data;
     }
 
-    private void updateData(TextField chapterTitle) {
-        doc.setTitle(chapterTitle.getText());
+    private void updateChapter(TextField chapterTitle) {
+        doc.setChapterTitle(chapterTitle.getText());
+    }
+
+    private void updateContent() {
+        doc.setContent(textArea.getText());
     }
 
     private void saveTag(String tag, FlowPane tagsContainer) {
