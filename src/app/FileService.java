@@ -1,16 +1,8 @@
 package app;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.File;
 import java.io.IOException;
-import javafx.stage.FileChooser;
-import javafx.stage.Stage;
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
-import javafx.scene.control.*;
-import java.nio.file.Path;
-import java.nio.file.Files;
 import java.util.Scanner;
 
 class FileService {
@@ -46,9 +38,13 @@ class FileService {
     }
 
     static boolean saveFile(Document doc, String fileName) {
+        final File directory = new File("documents");
         if (!fileName.isBlank()) {
             try {
-                mapper.writeValue(new File(fileName + ".json"), doc);
+                if (!directory.exists()) {
+                    directory.mkdirs();
+                }
+                mapper.writeValue(new File(directory, fileName + ".json"), doc);
                 return true;
             } catch (IOException e) { System.err.print(e); }
         }
